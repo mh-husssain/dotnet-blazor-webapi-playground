@@ -1,22 +1,18 @@
 using Microsoft.AspNetCore.Mvc;
-using webapi.Models;
+using Shared.Contracts;
 
-namespace webapi.Controllers
+namespace webapi.Controllers;
+
+[ApiController]
+[Route("api/hello")]
+public class HelloController : ControllerBase
 {
-    [ApiController]
-    [Route("api/hello")]
-    public class HelloController : ControllerBase
+    [HttpGet("world")]
+    public ActionResult<HelloResponse> Get()
     {
-        [HttpGet("{name}")]
-        public IActionResult Get(string name)
+        return Ok(new HelloResponse
         {
-            var response = new HelloResponse
-            {
-                Message = $"Hello {name}!",
-                Timestamp = DateTime.UtcNow
-            };
-
-            return Ok(response);
-        }
+            Message = "Hello from the API"
+        });
     }
 }

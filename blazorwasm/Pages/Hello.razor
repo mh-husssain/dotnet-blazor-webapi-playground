@@ -1,26 +1,16 @@
 @page "/hello"
+@using Shared.Contracts
 @inject HttpClient Http
 
-<h3>Hello API Test</h3>
-
-<input @bind="name" placeholder="Enter your name" />
-<button @onclick="CallApi">Say Hello</button>
-
-<p>@message</p>
+<p>@response?.Message</p>
 
 @code {
-    string name = string.Empty;
-    string message = string.Empty;
+    private HelloResponse? response;
 
-    async Task CallApi()
+    protected override async Task OnInitializedAsync()
     {
-        var response = await Http.GetFromJsonAsync<HelloResponse>($"api/hello/{name}");
-        message = response?.Message ?? "No response";
-    }
-
-    class HelloResponse
-    {
-        public string Message { get; set; } = "";
-        public DateTime Timestamp { get; set; }
+        response = await Http.GetFromJsonAsync<HelloResponse>(
+            "http://localhost:5234/api/hello/world"
+        );
     }
 }
