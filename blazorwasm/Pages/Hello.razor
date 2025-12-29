@@ -2,7 +2,24 @@
 @using Shared.Contracts
 @inject HttpClient Http
 
-<p>@response?.Message</p>
+<h3>Greet API</h3>
+<p>@response?.Message</p><br>
+
+<input @bind="name" placeholder="Enter your name" />
+<button @onclick="SendRequest">Say Hello</button>
+
+<p>@responseMessage</p>
+@* <p style="color:red">@errorMessage</p> *@
+
+@if (validationErrors?.Any() ?? false)
+{
+    <ul style="color:red">
+        @foreach (var err in validationErrors)
+        {
+            <li>@err</li>
+        }
+    </ul>
+}
 
 @code {
     private HelloResponse? response;
@@ -12,5 +29,45 @@
         response = await Http.GetFromJsonAsync<HelloResponse>(
             "http://localhost:5234/api/hello/world"
         );
+    }
+
+    private string name = string.Empty;
+    private string? responseMessage;    
+    private List<string>? validationErrors;
+
+    private async Task SendRequest()
+    {
+        responseMessage = null;
+        validationErrors = null;
+
+        try
+        {
+            var request = new HelloRequest { Name = name };
+            var response = await Http.PostAsJsonAsync("http://localhost:5234/api/hello/greet", request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var data = await response.Content.ReadFromJsonAsync<HelloResponse>();
+                responseMessage = data?.Message;
+            }
+            else if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+            {
+                // Deserialize validation errors
+                var validationError = await response.Content.ReadFromJsonAsync<ApiValidationError>();
+                if (validationError?.Errors != null)
+                {
+                    validationErrors = validationError.Errors.SelectMany(e => e.Value).ToList();
+                }
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                validationErrors = new List<string> { $"API Error: {error}" };
+            }
+        }
+        catch (Exception ex)
+        {
+            validationErrors = new List<string> { $"Exception: {ex.Message}" };
+        }
     }
 }

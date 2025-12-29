@@ -15,4 +15,14 @@ public class HelloController : ControllerBase
             Message = "Hello from the API"
         });
     }
+
+    [HttpPost("greet")]
+    public ActionResult<HelloResponse> Greet([FromBody] HelloRequest request)
+    {
+        // If invalid, automatic 400 BadRequest with error details
+        return Ok(new HelloResponse
+        {
+            Message = $"Hello, {request.Name}!"
+        });
+    }
 }
