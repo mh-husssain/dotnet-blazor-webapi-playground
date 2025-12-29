@@ -1,0 +1,26 @@
+@page "/hello"
+@inject HttpClient Http
+
+<h3>Hello API Test</h3>
+
+<input @bind="name" placeholder="Enter your name" />
+<button @onclick="CallApi">Say Hello</button>
+
+<p>@message</p>
+
+@code {
+    string name = string.Empty;
+    string message = string.Empty;
+
+    async Task CallApi()
+    {
+        var response = await Http.GetFromJsonAsync<HelloResponse>($"api/hello/{name}");
+        message = response?.Message ?? "No response";
+    }
+
+    class HelloResponse
+    {
+        public string Message { get; set; } = "";
+        public DateTime Timestamp { get; set; }
+    }
+}
