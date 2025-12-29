@@ -5,11 +5,19 @@
 <h3>Greet API</h3>
 <p>@response?.Message</p><br>
 
-<input @bind="name" placeholder="Enter your name" />
-<button @onclick="SendRequest">Say Hello</button>
+<EditForm Model="request" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
 
-<p>@responseMessage</p>
-@* <p style="color:red">@errorMessage</p> *@
+    <InputText @bind-Value="request.Name" placeholder="Enter your name" />
+    <button type="submit">Say Hello</button>
+    
+    <ValidationSummary />
+</EditForm>
+
+@if (!string.IsNullOrEmpty(responseMessage))
+{
+    <p style="color:green">@responseMessage</p>
+}
 
 @if (validationErrors?.Any() ?? false)
 {
@@ -32,17 +40,17 @@
     }
 
     private string name = string.Empty;
+    private HelloRequest request = new HelloRequest();
     private string? responseMessage;    
     private List<string>? validationErrors;
 
-    private async Task SendRequest()
+    private async Task HandleValidSubmit()
     {
         responseMessage = null;
         validationErrors = null;
 
         try
         {
-            var request = new HelloRequest { Name = name };
             var response = await Http.PostAsJsonAsync("http://localhost:5234/api/hello/greet", request);
 
             if (response.IsSuccessStatusCode)
