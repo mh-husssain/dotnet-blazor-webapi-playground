@@ -1,3 +1,5 @@
+using webapi.Application.Hello;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -17,6 +19,9 @@ builder.Services.AddCors(options =>
                   .AllowAnyMethod();
         });
 });
+
+builder.Services.AddScoped<IHelloService, HelloService>();
+
 
 var app = builder.Build();
 

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Shared.Contracts;
+using webapi.Application.Hello;
 
 namespace webapi.Controllers;
 
@@ -7,22 +8,25 @@ namespace webapi.Controllers;
 [Route("api/hello")]
 public class HelloController : ControllerBase
 {
+    private readonly IHelloService _helloService;
+
+    public HelloController(IHelloService helloService)
+    {
+        _helloService = helloService;
+    }
+
+
     [HttpGet("world")]
     public ActionResult<HelloResponse> Get()
     {
-        return Ok(new HelloResponse
-        {
-            Message = "Hello from the API"
-        });
+        var response = _helloService.Hello();
+        return Ok(response);
     }
 
     [HttpPost("greet")]
     public ActionResult<HelloResponse> Greet([FromBody] HelloRequest request)
     {
-        // If invalid, automatic 400 BadRequest with error details
-        return Ok(new HelloResponse
-        {
-            Message = $"Hello, {request.Name}!"
-        });
+        var response = _helloService.Greet(request);
+        return Ok(response);
     }
 }
