@@ -14,7 +14,7 @@ public class HelloApiClient : IHelloApiClient
     public async Task<HelloResponse> GetWorldAsync()
     {
         var response = await _http.GetFromJsonAsync<HelloResponse>(
-            "http://localhost:5234/api/hello/world"
+            "api/hello/world"
         );
         return response ?? throw new InvalidOperationException("Response was null");
     }
@@ -22,7 +22,7 @@ public class HelloApiClient : IHelloApiClient
     public async Task<HelloResponse> GreetAsync(HelloRequest request)
     {
         var response = await _http.PostAsJsonAsync(
-            "http://localhost:5234/api/hello/greet",
+            "api/hello/greet",
             request
         );
 

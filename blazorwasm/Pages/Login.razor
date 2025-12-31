@@ -1,0 +1,44 @@
+@page "/login"
+@using Shared.Contracts
+@inject HttpClient Http
+@inject AuthState AuthState
+@inject NavigationManager Nav
+
+<h3>Login</h3>
+
+<EditForm Model="request" OnValidSubmit="HandleLogin">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <InputText @bind-Value="request.Username" placeholder="Username" />
+    <InputText @bind-Value="request.Password" type="password" placeholder="Password" />
+    <button type="submit">Login</button>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <p style="color:red">@error</p>
+}
+
+@code {
+    private LoginRequest request = new();
+    private string? error;
+
+    private async Task HandleLogin()
+    {
+        error = null;
+
+        var response = await Http.PostAsJsonAsync("api/auth/login", request);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            error = "Invalid login";
+            return;
+        }
+
+        var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
+        AuthState.SetToken(result!.AccessToken);
+
+        Nav.NavigateTo("/hello");
+    }
+}
