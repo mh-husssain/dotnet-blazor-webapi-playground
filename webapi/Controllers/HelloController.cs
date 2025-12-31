@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Contracts;
 using webapi.Application.Hello;
@@ -22,6 +23,7 @@ public class HelloController : ControllerBase
         return Ok(_helloService.Hello());
     }
 
+    [Authorize]
     [HttpPost("greet")]
     public ActionResult<HelloResponse> Greet([FromBody] HelloRequest request)
     {
