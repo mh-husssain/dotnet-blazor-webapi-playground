@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Shared.Contracts;
+using blazorwasm.Exceptions;
 
 public class HelloApiClient : IHelloApiClient
 {
@@ -25,8 +26,19 @@ public class HelloApiClient : IHelloApiClient
             request
         );
 
-        response.EnsureSuccessStatusCode();
+        if (response.IsSuccessStatusCode)
+        {
+            return (await response.Content.ReadFromJsonAsync<HelloResponse>())!;
+        }
 
-        return (await response.Content.ReadFromJsonAsync<HelloResponse>())!;
+        if (response.StatusCode == System.Net.HttpStatusCode.Conflict)
+        {
+            var error = await response.Content.ReadFromJsonAsync<ApiError>();
+            throw new ApiException(error ?? new ApiError { Detail = "Business rule violation" });
+        }
+
+        // For other non-success status codes, throw HttpRequestException
+        response.EnsureSuccessStatusCode();
+        return null!; // Never reached
     }
 }

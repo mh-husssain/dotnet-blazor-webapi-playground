@@ -37,6 +37,9 @@ app.UseHttpsRedirection();
 // Enable CORS
 app.UseCors("AllowBlazorOrigin");
 
+// Global Exception Handling Middleware
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
 app.MapControllers();
 
 app.Run();

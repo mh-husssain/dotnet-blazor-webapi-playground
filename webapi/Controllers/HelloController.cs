@@ -19,14 +19,12 @@ public class HelloController : ControllerBase
     [HttpGet("world")]
     public ActionResult<HelloResponse> Get()
     {
-        var response = _helloService.Hello();
-        return Ok(response);
+        return Ok(_helloService.Hello());
     }
 
     [HttpPost("greet")]
     public ActionResult<HelloResponse> Greet([FromBody] HelloRequest request)
     {
-        var response = _helloService.Greet(request);
-        return Ok(response);
+        return Ok(_helloService.Greet(request));
     }
 }

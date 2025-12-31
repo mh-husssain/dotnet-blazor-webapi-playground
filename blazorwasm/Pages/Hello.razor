@@ -1,5 +1,6 @@
 @page "/hello"
 @using Shared.Contracts
+@using blazorwasm.Exceptions
 @inject IHelloApiClient HelloApi
 
 <h3>Greet API</h3>
@@ -50,9 +51,19 @@
             var result = await HelloApi.GreetAsync(request);
             responseMessage = result.Message;
         }
+        catch (ApiException ex)
+        {
+            validationErrors = new List<string>
+            {
+                ex.Error.Detail ?? ex.Error.Title ?? "Business rule violation"
+            };
+        }
         catch (HttpRequestException ex)
         {
-            validationErrors = new() { ex.Message };
+            validationErrors = new List<string>
+            {
+                $"Unexpected error: {ex.Message}"
+            };
         }
     }
 }
