@@ -5,11 +5,11 @@ public class User
     public Guid Id {get; private set; } = Guid.NewGuid();
     public string Username { get; private set; } = default!;
     public string PasswordHash { get; private set; } = default!;
-    public string Role { get; private set; } = "User";
+    public UserRole Role { get; private set; } = UserRole.User;
 
     private User() { } // For EF Core
 
-    public User (string username, string passwordHash, string role = "User")
+    public User (string username, string passwordHash, UserRole role = UserRole.User)
     {
         Username = username;
         PasswordHash = passwordHash;
