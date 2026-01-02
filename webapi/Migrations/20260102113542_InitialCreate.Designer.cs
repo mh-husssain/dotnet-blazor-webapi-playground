@@ -11,7 +11,7 @@ using webapi.Infrastructure;
 namespace webapi.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260102112214_InitialCreate")]
+    [Migration("20260102113542_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
