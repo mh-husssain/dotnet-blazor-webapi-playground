@@ -16,8 +16,8 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
-    public ActionResult<LoginResponse> Login(LoginRequest request)
+    public async Task<ActionResult<LoginResponse>> Login(LoginRequest request)
     {
-        return Ok(_authService.Login(request));
+        return Ok(await _authService.Login(request));
     }
 }
