@@ -1,4 +1,5 @@
 @page "/login"
+@using System.Net
 @using Shared.Contracts
 @inject HttpClient Http
 @inject AuthState AuthState
@@ -28,17 +29,37 @@
     {
         error = null;
 
-        var response = await Http.PostAsJsonAsync("api/auth/login", request);
+        HttpResponseMessage response;
+        try
+        {
+            response = await Http.PostAsJsonAsync("api/auth/login", request);
+        }
+        catch (HttpRequestException)
+        {
+            error = "Could not reach the API. Is the webapi project running?";
+            return;
+        }
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            error = "Invalid username or password.";
+            return;
+        }
 
         if (!response.IsSuccessStatusCode)
         {
-            error = "Invalid login";
+            error = $"Login failed ({(int)response.StatusCode}).";
             return;
         }
 
         var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
-        AuthState.SetToken(result!.AccessToken);
+        if (result is null || string.IsNullOrEmpty(result.AccessToken))
+        {
+            error = "The API returned an empty token.";
+            return;
+        }
 
+        AuthState.SetToken(result.AccessToken);
         Nav.NavigateTo("/hello");
     }
 }

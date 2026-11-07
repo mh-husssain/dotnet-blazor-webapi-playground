@@ -1,19 +1,15 @@
+namespace blazorwasm.Services;
+
+/// <summary>
+/// Holds the current access token in memory for the lifetime of the browser tab.
+/// </summary>
 public class AuthState
 {
     public string? AccessToken { get; private set; }
 
     public bool IsAuthenticated => !string.IsNullOrEmpty(AccessToken);
 
-    public void SetToken(string token)
-    {
-        AccessToken = token;
-        Console.WriteLine($"[AuthState] Token set. IsAuthenticated: {IsAuthenticated}");
-        Console.WriteLine($"[AuthState] Token: {token?.Substring(0, Math.Min(20, token?.Length ?? 0))}...");
-    }
+    public void SetToken(string token) => AccessToken = token;
 
-    public void Clear()
-    {
-        AccessToken = null;
-        Console.WriteLine("[AuthState] Token cleared");
-    }
+    public void Clear() => AccessToken = null;
 }

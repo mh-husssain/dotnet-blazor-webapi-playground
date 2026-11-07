@@ -1,5 +1,10 @@
 using System.Net.Http.Headers;
 
+namespace blazorwasm.Services;
+
+/// <summary>
+/// Attaches the bearer token, when one is held, to every outgoing API request.
+/// </summary>
 public class AuthMessageHandler : DelegatingHandler
 {
     private readonly AuthState _authState;
@@ -9,22 +14,11 @@ public class AuthMessageHandler : DelegatingHandler
         _authState = authState;
     }
 
-    protected override Task<HttpResponseMessage> SendAsync(
-        HttpRequestMessage request,
-        CancellationToken cancellationToken)
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        Console.WriteLine($"[AuthMessageHandler] Request to: {request.RequestUri}");
-        Console.WriteLine($"[AuthMessageHandler] IsAuthenticated: {_authState.IsAuthenticated}");
-        
         if (_authState.IsAuthenticated)
         {
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue("Bearer", _authState.AccessToken);
-            Console.WriteLine($"[AuthMessageHandler] Token attached: {_authState.AccessToken?.Substring(0, Math.Min(20, _authState.AccessToken?.Length ?? 0))}...");
-        }
-        else
-        {
-            Console.WriteLine("[AuthMessageHandler] No token - not authenticated");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _authState.AccessToken);
         }
 
         return base.SendAsync(request, cancellationToken);
