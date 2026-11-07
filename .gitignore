@@ -396,3 +396,8 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 .idea/
+
+# Local SQLite database (created on first run by EF Core migrations)
+*.db
+*.db-shm
+*.db-wal

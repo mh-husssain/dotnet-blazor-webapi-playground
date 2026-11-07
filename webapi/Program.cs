@@ -1,17 +1,22 @@
-using webapi.Application.Hello;
-using webapi.Application.Auth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
-using System.Text;
 using Microsoft.EntityFrameworkCore;
-using webapi.Infrastructure;
+using Microsoft.OpenApi.Models;
+using webapi.Application.Auth;
+using webapi.Application.Hello;
+using webapi.Application.Security;
 using webapi.Domain.Users;
+using webapi.Infrastructure;
+using webapi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+// JWT settings are bound once and shared by token issuance and token validation,
+// so the two can never drift apart. Startup fails fast if the signing key is missing.
+var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+    ?? throw new InvalidOperationException($"Missing '{JwtOptions.SectionName}' configuration section.");
+jwtOptions.Validate();
+builder.Services.AddSingleton(jwtOptions);
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -22,7 +27,7 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "Bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Enter your JWT token in the text input below.\n\nExample: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        Description = "Paste the accessToken returned by POST /api/auth/login."
     });
 
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -30,87 +35,65 @@ builder.Services.AddSwaggerGen(options =>
         {
             new OpenApiSecurityScheme
             {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
             },
-            new string[] {}
+            Array.Empty<string>()
         }
     });
 });
 builder.Services.AddControllers();
 
-// Add CORS policy to allow Blazor frontend
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowBlazorOrigin",
-        policy =>
-        {
-            policy.WithOrigins("http://localhost:5101", "https://localhost:7101")
-                  .AllowAnyHeader()
-                  .AllowAnyMethod();
-        });
+    options.AddPolicy("AllowBlazorOrigin", policy =>
+        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod());
 });
 
 builder.Services.AddScoped<IHelloService, HelloService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<JwtTokenGenerator>();
+builder.Services.AddSingleton<JwtTokenGenerator>();
+builder.Services.AddSingleton<PasswordHasher>();
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = "webapi",
-            ValidAudience = "blazor",
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes("THIS_IS_A_VERY_LONG_EXAMPLE_SECRET_KEY_FOR_JWT_TOKENS")
-            )
-        };
-    });
+    .AddJwtBearer(options => options.TokenValidationParameters = jwtOptions.CreateValidationParameters());
+builder.Services.AddAuthorization();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source = app.db"));
-
-builder.Services.AddSingleton<PasswordHasher>();
+    options.UseSqlite(builder.Configuration.GetConnectionString("Default")
+        ?? throw new InvalidOperationException("Missing 'ConnectionStrings:Default'.")));
 
 var app = builder.Build();
 
+// Apply migrations so a fresh clone works without a pre-built database file,
+// then seed a single demo account if the table is empty.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    var hasher = scope.ServiceProvider.GetRequiredService<PasswordHasher>();
+    db.Database.Migrate();
 
     if (!db.Users.Any())
     {
+        var hasher = scope.ServiceProvider.GetRequiredService<PasswordHasher>();
         db.Users.Add(new User("user", hasher.Hash("password")));
         db.SaveChanges();
     }
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
-
-// Enable CORS
-app.UseCors("AllowBlazorOrigin");
-
-// Global Exception Handling Middleware
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-
-app.MapControllers();
-
+app.UseHttpsRedirection();
+app.UseCors("AllowBlazorOrigin");
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapControllers();
 
 app.Run();
+
+// Exposes the entry point to WebApplicationFactory in the integration tests.
+public partial class Program { }

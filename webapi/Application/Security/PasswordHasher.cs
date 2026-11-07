@@ -1,40 +1,48 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 
+namespace webapi.Application.Security;
+
+/// <summary>
+/// PBKDF2-HMAC-SHA256 password hashing. Stored format: "{base64 salt}.{base64 hash}".
+/// </summary>
 public class PasswordHasher
 {
-    public string Hash (string password)
+    private const int SaltBytes = 16;
+    private const int HashBytes = 32;
+    private const int Iterations = 100_000;
+
+    public string Hash(string password)
     {
-        byte[] salt = RandomNumberGenerator.GetBytes(128 / 8);
-
-        var hash = Convert.ToBase64String(
-            KeyDerivation.Pbkdf2(
-                password,
-                salt,
-                KeyDerivationPrf.HMACSHA256,
-                iterationCount: 100_000,
-                numBytesRequested: 32
-            )
-        );
-
-        return $"{Convert.ToBase64String(salt)}.{hash}";
+        var salt = RandomNumberGenerator.GetBytes(SaltBytes);
+        var hash = Derive(password, salt);
+        return $"{Convert.ToBase64String(salt)}.{Convert.ToBase64String(hash)}";
     }
 
-    public bool Verify (string password, string storedHash)
+    public bool Verify(string password, string storedHash)
     {
         var parts = storedHash.Split('.');
-        var salt = Convert.FromBase64String(parts[0]);
+        if (parts.Length != 2)
+        {
+            return false;
+        }
 
-        var hash = Convert.ToBase64String(
-            KeyDerivation.Pbkdf2(
-                password,
-                salt,
-                KeyDerivationPrf.HMACSHA256,
-                iterationCount: 100_000,
-                numBytesRequested: 32
-            )
-        );
+        byte[] salt;
+        byte[] expected;
+        try
+        {
+            salt = Convert.FromBase64String(parts[0]);
+            expected = Convert.FromBase64String(parts[1]);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
 
-        return hash == parts[1];
+        // Constant-time comparison avoids leaking how many bytes matched.
+        return CryptographicOperations.FixedTimeEquals(Derive(password, salt), expected);
     }
+
+    private static byte[] Derive(string password, byte[] salt) =>
+        KeyDerivation.Pbkdf2(password, salt, KeyDerivationPrf.HMACSHA256, Iterations, HashBytes);
 }
