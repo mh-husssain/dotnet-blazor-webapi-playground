@@ -1,10 +1,14 @@
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.2.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "blazorwasm", "blazorwasm\blazorwasm.csproj", "{6ED10099-7E93-3DE2-B48E-87D640CC83AC}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "webapi", "webapi\webapi.csproj", "{8D6B33C5-CEE1-20B5-A207-99CBB61F699C}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{71238D64-3003-47C2-B8BE-7ED2E4979E75}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "webapi.Tests", "tests\webapi.Tests\webapi.Tests.csproj", "{55F76F16-25DA-4A2C-90C8-C3D5CFC9ECD8}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -20,11 +24,18 @@ Global
 		{8D6B33C5-CEE1-20B5-A207-99CBB61F699C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8D6B33C5-CEE1-20B5-A207-99CBB61F699C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8D6B33C5-CEE1-20B5-A207-99CBB61F699C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{55F76F16-25DA-4A2C-90C8-C3D5CFC9ECD8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{55F76F16-25DA-4A2C-90C8-C3D5CFC9ECD8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{55F76F16-25DA-4A2C-90C8-C3D5CFC9ECD8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{55F76F16-25DA-4A2C-90C8-C3D5CFC9ECD8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {B7A57A3A-7D7E-48AE-84F6-AF318D205835}
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{55F76F16-25DA-4A2C-90C8-C3D5CFC9ECD8} = {71238D64-3003-47C2-B8BE-7ED2E4979E75}
 	EndGlobalSection
 EndGlobal
