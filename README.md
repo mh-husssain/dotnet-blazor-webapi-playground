@@ -192,6 +192,10 @@ The Blazor client has no automated tests.
 - Add bUnit tests for the Blazor pages and the typed client's error handling.
 - Replace the hand-rolled hasher with ASP.NET Core Identity's `PasswordHasher<T>` if the project grows beyond a learning exercise.
 
+## Licence
+
+MIT. See [LICENSE](LICENSE).
+
 ## Author
 
 [mh-husssain](https://github.com/mh-husssain)
